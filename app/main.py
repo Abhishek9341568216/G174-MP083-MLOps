@@ -6,6 +6,7 @@ from time import perf_counter
 from uuid import uuid4
 
 import pandas as pd
+import numpy as np
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
