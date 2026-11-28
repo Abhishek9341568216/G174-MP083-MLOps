@@ -45,3 +45,33 @@ def test_empty_reference_sample_is_rejected(sample_data, thresholds):
 def test_empty_later_sample_is_rejected(sample_data, thresholds):
     with pytest.raises(ValueError, match="Both drift samples must contain rows"):
         drift_report(sample_data, sample_data.iloc[0:0], thresholds)
+
+def test_numeric_feature_drift_is_detected(sample_data, thresholds):
+    later = sample_data.copy()
+    later["age"] = [60, 65, 70, 75]
+
+    report = drift_report(sample_data, later, thresholds)
+
+    assert "age" in report["flagged_features"]
+    assert report["features"]["age"]["method"] == "numeric_ks"
+    assert report["features"]["age"]["flagged"] is True
+
+def test_categorical_feature_drift_is_detected(sample_data, thresholds):
+    later = sample_data.copy()
+    later["phone_tier"] = ["flagship", "flagship", "flagship", "flagship"]
+
+    report = drift_report(sample_data, later, thresholds)
+
+    assert "phone_tier" in report["flagged_features"]
+    assert report["features"]["phone_tier"]["method"] == "categorical_tv"
+    assert report["features"]["phone_tier"]["flagged"] is True
+
+def test_missing_value_drift_is_detected(sample_data, thresholds):
+    later = sample_data.copy()
+    later["age"] = [None, None, None, 35]
+
+    report = drift_report(sample_data, later, thresholds)
+
+    assert "age" in report["flagged_features"]
+    assert report["features"]["age"]["missing_delta"] == 0.75
+    assert report["features"]["age"]["flagged"] is True
