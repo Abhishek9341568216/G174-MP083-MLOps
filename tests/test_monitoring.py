@@ -1,7 +1,6 @@
 import pandas as pd
 import pytest
 
-from src.mp083.config import COLUMNS
 from src.mp083.monitoring import drift_report
 
 
